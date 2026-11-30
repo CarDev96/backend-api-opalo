@@ -51,9 +51,7 @@ class ExamineePsychometricTestRepository
             'psychometric_test_id' => $test->id,
         ]);
 
-        if ($record->file_path) {
-            $this->fileUploaderService->delete($record->file_path);
-        }
+        $previousPath = $record->file_path;
 
         $uploadResult = $this->fileUploaderService->upload([
             'file'        => $file,
@@ -75,6 +73,9 @@ class ExamineePsychometricTestRepository
 
         $record->save();
 
+        if ($previousPath && $previousPath !== $path) {
+           $this->fileUploaderService->delete($previousPath);
+        }
         // Despachar Job en cola para notificación por correo
         NotifyStaffPsychometricTestJob::dispatch($examinee->id, $record->id);
 

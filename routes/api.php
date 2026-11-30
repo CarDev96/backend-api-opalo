@@ -55,7 +55,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Agenda de Psicólogos (Módulo de Configuración Clínica) ------
     Route::middleware('role:admin')->group(function () {
         Route::get('/admin/dashboard/stats', [AdminDashboardController::class, 'stats']);
+        Route::get('/admin/examinees/{examineeId}/psychometric-tests', [\App\Http\Controllers\ExamineePsychometricTestController::class, 'index']);
 
+        Route::post('/admin/examinees/{examineeId}/psychometric-tests/{testId}/upload', [\App\Http\Controllers\ExamineePsychometricTestController::class, 'upload']);
         Route::get('/admin/psychologists-schedules', [PsychologistScheduleController::class, 'index']);
         Route::get('/admin/psychologists-schedules/{id}', [PsychologistScheduleController::class, 'getByPsychologist']);
         Route::post('/admin/psychologists-schedules/{id}/sync', [PsychologistScheduleController::class, 'sync']);
