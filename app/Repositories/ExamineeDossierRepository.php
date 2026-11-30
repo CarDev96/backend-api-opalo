@@ -4,14 +4,12 @@ namespace App\Repositories;
 
 use App\Models\Examinee;
 use App\Models\ExamineeDocument;
+use App\Models\PsychometricTest;
 use App\Models\ExamineeReference;
 use Illuminate\Support\Facades\DB;
 
 class ExamineeDossierRepository
 {
-    /**
-     * Obtener documentos agrupados: los únicos como objeto y los múltiples (cartas) como arreglo
-     */
     public function getDocumentsByExaminee(string $examineeId): array
     {
         $allDocs = ExamineeDocument::where('examinee_id', $examineeId)->get();
@@ -60,19 +58,60 @@ class ExamineeDossierRepository
         });
     }
 
-    /**
-     * Retorna TODOS los evaluados para seguimiento y auditoría integral,
-     * incluso si todavía no han subido documentos o referencias.
-     */
-    public function getDossiersForReview()
+    public function getDossiersForReview(string $role)
     {
-        return Examinee::with([
+        $relations = [
             'client:id,company_name,trade_name,rfc,contact_email',
-            'documents',
-            'references',
-            'psychometricTests.psychometricTest',
-        ])
-        ->orderBy('created_at', 'desc')
-        ->get();
+        ];
+
+        if (in_array($role, ['admin', 'social_work'], true)) {
+            $relations = array_merge($relations, [
+                'documents',
+                'references',
+            ]);
+        }
+
+        if (in_array($role, ['admin', 'psychology'], true)) {
+            $relations[] = 'psychometricTests.psychometricTest';
+        }
+
+        $query = Examinee::with($relations);
+
+        if (in_array($role, ['admin', 'social_work'], true)) {
+            $query->withCount([
+                'psychometricTests as uploaded_active_psychometrics_count' => function ($query) {
+                    $query->whereNotNull('file_path')
+                        ->where('file_path', '!=', '')
+                        ->whereHas('psychometricTest', function ($test) {
+                            $test->where('is_active', true);
+                        });
+                },
+            ]);
+        }
+
+        $dossiers = $query
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        if (in_array($role, ['admin', 'social_work'], true)) {
+            $activeTestsCount = PsychometricTest::where('is_active', true)->count();
+
+            foreach ($dossiers as $dossier) {
+                $hasMissingDocs = $dossier->documents->count() < 15
+                    || $dossier->references->count() < 3;
+
+                $hasMissingTests = $dossier->uploaded_active_psychometrics_count
+                    < $activeTestsCount;
+
+                $dossier->setAttribute(
+                    'needs_dossier_reminder',
+                    $hasMissingDocs || $hasMissingTests
+                );
+
+                unset($dossier->uploaded_active_psychometrics_count);
+            }
+        }
+
+        return $dossiers;
     }
 }

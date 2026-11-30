@@ -16,7 +16,13 @@ class ExamineePsychometricTest extends Model
     protected $guarded = [];
 
     protected $appends = ['file_url'];
-
+    
+    protected function casts(): array
+    {
+        return [
+            'uploaded_at' => 'datetime',
+        ];
+    }
     /**
      * Resuelve la URL temporal firmada delegando en FileUploaderService
      */

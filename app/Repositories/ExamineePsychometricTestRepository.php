@@ -37,6 +37,8 @@ class ExamineePsychometricTestRepository
                 'original_name'    => $record?->original_name,
                 'mime_type'        => $record?->mime_type,
                 'file_path'        => $record?->file_path,
+                'uploaded_at'      => $record?->uploaded_at,
+                'created_at'       => $record?->created_at,
             ];
         });
     }
@@ -65,6 +67,7 @@ class ExamineePsychometricTestRepository
             'original_name'    => $file->getClientOriginalName(),
             'mime_type'        => $file->getClientMimeType(),
             'file_size'        => $file->getSize(),
+            'uploaded_at'      => now(),
             'status'           => 'pending',
             'rejection_reason' => null,
             'reviewed_by'      => null,

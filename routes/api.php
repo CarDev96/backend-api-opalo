@@ -70,7 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/clinical/dashboard', [ClinicalAppointmentController::class, 'dashboard']);
         Route::get('/clinical/appointments/list', [ClinicalAppointmentController::class, 'index']);
         Route::patch('/clinical/appointments/{id}/session', [ClinicalAppointmentController::class, 'updateSession']);
-        Route::patch('/examinee-documents/{id}/status', [ExamineeDocumentController::class, 'updateStatus']);
+        //Route::patch('/examinee-documents/{id}/status', [ExamineeDocumentController::class, 'updateStatus']);
         Route::patch('/examinee-psychometric-tests/{id}/status', [ExamineeDocumentController::class, 'updatePsychometricStatus']);
 
         // Catálogo de Pruebas Psicométricas (Administración)
@@ -158,18 +158,32 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     Route::get('settings/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'index']);
 
-    // Expedientes Digitales, Recordatorios y Cierre de Evaluación --
-    Route::middleware('role:admin,client,psychology,social_work')->group(function () {
+    // Expedientes Digitales: documentos y referencias
+    Route::middleware('role:admin,client,social_work')->group(function () {
         Route::get('/examinees/{examineeId}/documents', [ExamineeDocumentController::class, 'index']);
         Route::post('/examinees/{examineeId}/documents', [ExamineeDocumentController::class, 'store']);
-        Route::patch('/examinee-documents/{id}/status', [ExamineeDocumentController::class, 'updateStatus']);
         Route::delete('/examinee-documents/{id}', [ExamineeDocumentController::class, 'destroy']);
-		Route::post('/admin/evaluation-orders/{id}/po', [AdminEvaluationOrderController::class, 'uploadPurchaseOrder']);
+
         Route::get('/examinees/{examineeId}/references', [ExamineeReferenceController::class, 'index']);
         Route::post('/examinees/{examineeId}/references', [ExamineeReferenceController::class, 'store']);
+    });
 
+    // Revisión de documentos: administración y trabajo social
+    Route::middleware('role:admin,social_work')->group(function () {
+        Route::patch('/examinee-documents/{id}/status', [ExamineeDocumentController::class, 'updateStatus']);
+    });
+
+    // Consulta de expedientes para perfiles internos
+    Route::middleware('role:admin,psychology,social_work')->group(function () {
         Route::get('/social-work/dossiers/dt', [ExamineeDocumentController::class, 'dossiersDataTable']);
+    });
+
+    // Acciones generales del expediente
+    Route::middleware('role:admin,client,psychology,social_work')->group(function () {
+        Route::post('/admin/evaluation-orders/{id}/po', [AdminEvaluationOrderController::class, 'uploadPurchaseOrder']);
+
         Route::patch('/examinees/{examineeId}/complete', [ExamineeDocumentController::class, 'completeEvaluation']);
+
         Route::post('/examinees/{examineeId}/remind-dossier', [ExamineeDocumentController::class, 'sendDossierReminder']);
     });
 });

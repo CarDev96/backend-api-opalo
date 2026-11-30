@@ -168,9 +168,17 @@ class ExamineeDocumentController extends Controller
         ]);
     }
 
-    public function dossiersDataTable(): JsonResponse
+    public function dossiersDataTable(Request $request): JsonResponse
     {
-        $dossiers = $this->dossierRepo->getDossiersForReview();
+        $role = $request->user()->role?->name;
+
+        abort_unless(
+            in_array($role, ['admin', 'psychology', 'social_work'], true),
+            403
+        );
+
+        $dossiers = $this->dossierRepo->getDossiersForReview($role);
+
         return response()->json($dossiers);
     }
 

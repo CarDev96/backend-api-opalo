@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Mail\MissingDossierReminderMail;
 use App\Models\Examinee;
+use App\Models\PsychometricTest;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -69,6 +70,14 @@ class SendMissingDossierReminderJob implements ShouldQueue
             $missing[] = 'Revisión final de documentos pendientes de validación.';
         }
 
+        $missingPsychometrics = PsychometricTest::where('is_active', true)
+            ->whereDoesntHave('examineeTests', function ($query) use ($examinee) {
+                $query->where('examinee_id', $examinee->id)
+                    ->whereNotNull('file_path')
+                    ->where('file_path', '!=', '');
+            })
+            ->exists();        
+
         $recipients = [];
         if (!empty($examinee->client->contact_email)) {
             $recipients[] = $examinee->client->contact_email;
@@ -86,7 +95,7 @@ class SendMissingDossierReminderJob implements ShouldQueue
         }
 
         Mail::to($recipients)->send(
-            new MissingDossierReminderMail($examinee, $missing)
+            new MissingDossierReminderMail($examinee, $missing, $missingPsychometrics)
         );
     }
 }

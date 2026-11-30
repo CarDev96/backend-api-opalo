@@ -115,9 +115,11 @@
                 </ul>
             </div>
 
-            <p style="font-size: 13px; color: #475569; line-height: 1.5;">
-                Por favor ingresa al portal empresarial para completar la carga de archivos y referencias correspondientes.
-            </p>
+            @if($missingPsychometrics)
+                <p style="font-size: 13px; color: #475569; line-height: 1.5;">
+                    Hay pruebas psicométricas del catálogo sin cargar. Por favor revisa en el portal cuáles corresponden a este candidato.
+                </p>
+            @endif
 
             <div class="btn-container">
                 <a href="{{ $portalUrl }}" class="btn" target="_blank">Completar Expediente en el Portal</a>

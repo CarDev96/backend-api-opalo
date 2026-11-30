@@ -16,7 +16,8 @@ class MissingDossierReminderMail extends Mailable
 
     public function __construct(
         public Examinee $examinee,
-        public array $missingItems
+        public array $missingItems,
+        public bool $missingPsychometrics = false
     ) {}
 
     public function envelope(): Envelope
