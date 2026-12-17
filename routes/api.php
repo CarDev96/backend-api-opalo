@@ -24,6 +24,17 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
 
+// Webhook de WhatsApp: verificación y recepción de notificaciones de Meta.
+Route::get('/webhooks/whatsapp', [
+    \App\Http\Controllers\WhatsAppWebhookController::class,
+    'verify',
+]);
+
+Route::post('/webhooks/whatsapp', [
+    \App\Http\Controllers\WhatsAppWebhookController::class,
+    'receive',
+]);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::get('/navigation', [MenuSectionController::class, 'navigation']);
